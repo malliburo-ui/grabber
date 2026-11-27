@@ -135,7 +135,15 @@ def download():
                 if fmt == 'mp3': cmd += ['--audio-quality','320K']
             result = subprocess.run(cmd+['--',url], capture_output=True, timeout=45)
             files = [p for p in Path(folder).glob('audio.*') if p.suffix in ('.mp3','.wav','.m4a','.webm','.opus','.ogg','.aac')]
-            if result.returncode or not files:
+             if result.returncode or not files:
+
+                app.logger.error("yt-dlp exit code: %s", result.returncode)
+
+                app.logger.error("yt-dlp stderr: %s", result.stderr.decode("utf-8", errors="replace"))
+
+                app.logger.error("yt-dlp stdout: %s", result.stdout.decode("utf-8", errors="replace"))
+
+                return jsonify(error='Источник недоступен или запись превышает тестовые ограничения.'), 422
                 return jsonify(error='Источник недоступен или запись превышает тестовые ограничения.'), 422
             p = files[0]
             if p.stat().st_size > 4_000_000:
